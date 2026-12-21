@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIR4 Grid">
+<title>MIR4 Grid</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+        --bg-primary: #0a0a0f;
+        --bg-secondary: #12121a;
+        --bg-card: rgba(20, 20, 30, 0.85);
+        --accent: #6366f1;
+        --success: #10b981;
+        --reset: #ef4444;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+        --field-140: #eab308;
+        --field-141: #fbbf24;
+        --field-143: #f97316;
+        --field-150: #fb923c;
+        --field-155: #ef4444;
+        --field-158: #dc2626;
+        --world: #3b82f6;
+        --orb: #ec4899;
+        --sp: #06b6d4;
+        --ms: #a855f7;
+        --purgatory: #14b8a6;
+        --domination: #ea580c;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        overflow-x: hidden;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: -50%; left: -50%;
+        width: 200%; height: 200%;
+        background: 
+            radial-gradient(circle at 30% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+            radial-gradient(circle at 70% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 40%);
+        animation: meshMove 20s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @keyframes meshMove {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        33% { transform: translate(30px, -30px) rotate(1deg); }
+        66% { transform: translate(-20px, 20px) rotate(-1deg); }
+    }
+
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: linear-gradient(180deg, #0a0a0f 0%, #0d0d16 100%);
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px 8px;
+        padding-top: calc(10px + env(safe-area-inset-top));
+    }
+
+    .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    h1 {
+        font-size: 1.15em;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .clocks { display: flex; gap: 6px; }
+
+    .clock-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 4px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        min-width: 72px;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .clock-label {
+        font-size: 0.6em;
+        color: var(--text-secondary);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .clock-label .live-dot {
+        width: 5px; height: 5px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .clock-value {
+        font-size: 0.85em;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-family: 'SF Mono', 'Monaco', monospace;
+        color: var(--text-primary);
+        margin-top: 1px;
+    }
+
+    .clock-value.local { color: var(--success); }
+
+    .selectors-bar {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(10, 10, 15, 0.95);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 62px;
+        z-index: 98;
+    }
+
+    .custom-select {
+        flex: 1;
+        position: relative;
+    }
+
+    .custom-select select {
+        width: 100%;
+        appearance: none;
+        -webkit-appearance: none;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 10px 32px 10px 12px;
+        color: var(--text-primary);
+        font-size: 0.85em;
+        font-weight: 500;
+        cursor: pointer;
+        outline: none;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        touch-action: manipulation;
+    }
+
+    .custom-select select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .custom-select::after {
+        content: '▾';
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        pointer-events: none;
+        font-size: 0.9em;
+    }
+
+    .custom-select select option {
+        background: #1a1a24;
+        color: var(--text-primary);
+        padding: 12px;
+        font-size: 1em;
+    }
+
+    .grid-layout {
+        display: flex;
+        position: relative;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .category-labels {
+        position: sticky;
+        left: 0;
+        z-index: 30;
+        background: rgba(10, 10, 15, 0.97);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        width: 140px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border);
+    }
+
+    .cat-label {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        transform: translateY(-50%);
+        font-size: 0.65em;
+        font-weight: 600;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cat-label.map-label {
+        background: rgba(255,255,255,0.05);
+        padding: 3px 5px;
+        border-radius: 3px;
+        border-left: 3px solid;
+        color: #e2e8f0 !important;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .cat-label .world-tag {
+        font-size: 0.85em;
+        font-weight: 700;
+        opacity: 0.6;
+        font-family: 'SF Mono', 'Monaco', monospace;
+        letter-spacing: 0.3px;
+    }
+
+    .cat-label .map-name {
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .cat-label.field-140 { border-left-color: var(--field-140); }
+    .cat-label.field-141 { border-left-color: var(--field-141); }
+    .cat-label.field-143 { border-left-color: var(--field-143); }
+    .cat-label.field-150 { border-left-color: var(--field-150); }
+    .cat-label.field-155 { border-left-color: var(--field-155); }
+    .cat-label.field-158 { border-left-color: var(--field-158); }
+    .cat-label.world { border-left-color: var(--world); }
+    .cat-label.orb { border-left-color: var(--orb); }
+    .cat-label.sp { border-left-color: var(--sp); }
+    .cat-label.ms { border-left-color: var(--ms); }
+    .cat-label.purgatory { border-left-color: var(--purgatory); }
+    .cat-label.domination { border-left-color: var(--domination); }
+
+    .grid-scroll {
+        flex: 1;
+        overflow-x: auto;
+        overflow-y: auto;
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+    }
+    .grid-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+    .grid-scroll::-webkit-scrollbar-track { background: var(--bg-primary); }
+    .grid-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    .grid-track { position: relative; }
+
+    .time-col { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.06); }
+    .time-col.major { background: rgba(255, 255, 255, 0.15); }
+    .time-col.half { background: rgba(255, 255, 255, 0.08); }
+
+    .time-label-top {
+        position: absolute;
+        top: 6px;
+        transform: translateX(-50%);
+        font-size: 0.6em;
+        color: var(--text-secondary);
+        font-family: 'SF Mono', 'Monaco', monospace;
+        font-weight: 600;
+    }
+    .time-label-top.tomorrow { color: var(--accent); }
+
+    .time-label-half {
+        position: absolute;
+        top: 6px;
+        transform: translateX(-50%);
+        font-size: 0.5em;
+        color: rgba(148, 163, 184, 0.5);
+        font-family: 'SF Mono', 'Monaco', monospace;
+        font-weight: 500;
+    }
+
+    .row-line { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.06); }
+
+    .reset-line {
+        position: absolute;
+        top: 0; bottom: 0;
+        width: 2px;
+        background: var(--reset);
+        box-shadow: 0 0 12px var(--reset), 0 0 24px rgba(239, 68, 68, 0.4);
+        z-index: 24;
+        pointer-events: none;
+    }
+    .reset-line::before {
+        content: 'RESET';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--reset);
+        color: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.6em;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5);
+    }
+
+    .now-line {
+        position: absolute;
+        top: 0; bottom: 0;
+        width: 2px;
+        background: var(--success);
+        box-shadow: 0 0 15px var(--success), 0 0 30px rgba(16, 185, 129, 0.4);
+        z-index: 25;
+        pointer-events: none;
+    }
+    .now-line::before {
+        content: 'AGORA';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--success);
+        color: var(--bg-primary);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.6em;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.5);
+    }
+
+    .boss-box {
+        position: absolute;
+        height: 22px;
+        background: var(--bg-card);
+        -webkit-backdrop-filter: blur(15px);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0 8px;
+        z-index: 10;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        touch-action: manipulation;
+    }
+    .boss-box:hover {
+        z-index: 20;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+        transform: translateY(-50%) scale(1.05);
+    }
+    
+    .boss-box .name {
+        font-size: 0.72em;
+        font-weight: 700;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .boss-box.field-140 { border-color: var(--field-140); border-left-width: 3px; }
+    .boss-box.field-141 { border-color: var(--field-141); border-left-width: 3px; }
+    .boss-box.field-143 { border-color: var(--field-143); border-left-width: 3px; }
+    .boss-box.field-150 { border-color: var(--field-150); border-left-width: 3px; }
+    .boss-box.field-155 { border-color: var(--field-155); border-left-width: 3px; }
+    .boss-box.field-158 { border-color: var(--field-158); border-left-width: 3px; }
+    .boss-box.world { border-color: var(--world); border-left-width: 3px; }
+    .boss-box.orb { border-color: var(--orb); border-left-width: 3px; }
+    .boss-box.sp { border-color: var(--sp); border-left-width: 3px; }
+    .boss-box.ms { border-color: var(--ms); border-left-width: 3px; }
+    .boss-box.purgatory { border-color: var(--purgatory); border-left-width: 3px; }
+    .boss-box.domination { 
+        border-color: var(--domination); 
+        border-left-width: 3px;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .boss-box.active {
+        border-color: var(--success) !important;
+        box-shadow: 0 0 0 2px var(--success), 0 0 15px rgba(16, 185, 129, 0.5);
+        background: rgba(16, 185, 129, 0.15);
+    }
+    .boss-box.active .name { color: var(--success) !important; }
+
+    .upcoming {
+        padding: 12px;
+        max-width: 900px;
+        margin: 0 auto;
+        padding-bottom: 60px;
+        padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+    .upcoming h2 {
+        font-size: 0.95em;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .upcoming h2::before {
+        content: '';
+        width: 3px; height: 12px;
+        background: var(--accent);
+        border-radius: 2px;
+    }
+    .up-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+    .up-item:hover { transform: translateX(2px); }
+    .up-item.field-140 { border-left-color: var(--field-140); }
+    .up-item.field-141 { border-left-color: var(--field-141); }
+    .up-item.field-143 { border-left-color: var(--field-143); }
+    .up-item.field-150 { border-left-color: var(--field-150); }
+    .up-item.field-155 { border-left-color: var(--field-155); }
+    .up-item.field-158 { border-left-color: var(--field-158); }
+    .up-item.world { border-left-color: var(--world); }
+    .up-item.orb { border-left-color: var(--orb); }
+    .up-item.sp { border-left-color: var(--sp); }
+    .up-item.ms { border-left-color: var(--ms); }
+    .up-item.purgatory { border-left-color: var(--purgatory); }
+    .up-item.domination { border-left-color: var(--domination); }
+    .up-item.active {
+        border-left-color: var(--success);
+        background: rgba(16, 185, 129, 0.08);
+    }
+    .up-time {
+        color: var(--success);
+        font-weight: 700;
+        font-family: 'SF Mono', 'Monaco', monospace;
+        font-size: 0.8em;
+        min-width: 40px;
+    }
+    .up-info { flex: 1; min-width: 0; }
+    .up-name { font-weight: 600; font-size: 0.82em; color: var(--text-primary); }
+    .up-map { font-size: 0.68em; margin-top: 1px; color: var(--text-secondary); }
+    .up-day { font-size: 0.6em; color: var(--accent); margin-left: 4px; font-weight: 600; }
+
+    .watermark {
+        position: fixed;
+        bottom: 10px;
+        right: 12px;
+        z-index: 50;
+        text-align: right;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .watermark .wm-author {
+        font-size: 0.65em;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.18);
+        letter-spacing: 0.5px;
+        font-family: 'SF Mono', 'Monaco', monospace;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .watermark .wm-version {
+        font-size: 0.55em;
+        color: rgba(255, 255, 255, 0.12);
+        font-family: 'SF Mono', 'Monaco', monospace;
+        letter-spacing: 1px;
+        margin-top: 1px;
+    }
+
+    @media (max-width: 768px) {
+        h1 { font-size: 1em; }
+        .category-labels { width: 110px; }
+        .cat-label { font-size: 0.58em; }
+        .boss-box { height: 20px; padding: 0 6px; }
+        .boss-box .name { font-size: 0.65em; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="header-top">
+        <h1>⚔️ MIR4 Grid</h1>
+        <div class="clocks">
+            <div class="clock-card">
+                <div class="clock-label">Servidor</div>
+                <div class="clock-value" id="serverClock">--:--:--</div>
+            </div>
+            <div class="clock-card">
+                <div class="clock-label"><span class="live-dot"></span>Local</div>
+                <div class="clock-value local" id="localClock">--:--:--</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="selectors-bar">
+    <div class="custom-select">
+        <select id="serverSelect">
+            <option value="EU">🇪🇺 Europa (UTC+1)</option>
+            <option value="NA">🇺🇸 América Norte (UTC-4)</option>
+            <option value="SA">🇧🇷 América Sul (UTC-3)</option>
+            <option value="ASIA">🇰🇷 Ásia (UTC+8)</option>
+            <option value="INMENA">🇮🇳 Índia/MENA (UTC+6)</option>
+        </select>
+    </div>
+    <div class="custom-select">
+        <select id="filterSelect">
+            <option value="all">📋 Todos os Bosses</option>
+            <option value="active">🟢 Apenas Ativos (±30min)</option>
+            <option value="domination">🟠 Domination</option>
+            <option value="field-140">🟡 140-</option>
+            <option value="field-141">🟡 141+</option>
+            <option value="field-143">🟠 143+</option>
+            <option value="field-150">🟠 150+</option>
+            <option value="field-155">🔴 155+</option>
+            <option value="field-158">🔴 158+</option>
+            <option value="world">🔵 World Bosses</option>
+            <option value="orb">🟣 Void Orbs</option>
+            <option value="purgatory">🟢 Purgatório</option>
+            <option value="sp">🔵 Secret Peak</option>
+            <option value="ms">🟣 Magic Square</option>
+        </select>
+    </div>
+</div>
+
+<div class="grid-layout">
+    <div class="category-labels" id="catLabels"></div>
+    <div class="grid-scroll" id="gridScroll">
+        <div class="grid-track" id="gridTrack">
+            <div class="reset-line" id="resetLine"></div>
+            <div class="now-line" id="nowLine"></div>
+        </div>
+    </div>
+</div>
+
+<div class="upcoming">
+    <h2>Próximos Bosses (hora local)</h2>
+    <div id="upcomingList"></div>
+</div>
+
+<div class="watermark">
+    <div class="wm-author">made by JCC</div>
+    <div class="wm-version">v2.4</div>
+</div>
+
+<script>
+const PX_PER_HOUR = 80;
+const TOTAL_WIDTH = 24 * PX_PER_HOUR;
+const EXTRA_30M = PX_PER_HOUR / 2;
+const ROW_HEIGHT = 28;
+const BOX_WIDTH = 75;
+const TRACK_PADDING = 120;
+
+const serverTimezones = {
+    'EU': 1, 'NA': -4, 'SA': -3, 'ASIA': 8, 'INMENA': 6
+};
+
+const RESET_UTC_HOUR = 16;
+
+function setCookie(name, value, days) {
+    try {
+        let expires = "";
+        if (days) {
+            let date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            expires = "; expires=" + date.toUTCString();
+        }
+        document.cookie = name + "=" + (value || "") + expires + "; path=/; SameSite=Lax";
+    } catch (e) {}
+}
+
+function getCookie(name) {
+    try {
+        let nameEQ = name + "=";
+        let ca = document.cookie.split(';');
+        for(let i=0;i < ca.length;i++) {
+            let c = ca[i];
+            while (c.charAt(0)==' ') c = c.substring(1,c.length);
+            if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+        }
+    } catch (e) {}
+    return null;
+}
+
+let currentServer = getCookie('mir4_server') || 'EU';
+let currentFilter = getCookie('mir4_filter') || 'all';
+let lastActiveMinute = -1;
+
+function savePreferences() {
+    setCookie('mir4_server', currentServer, 365);
+    setCookie('mir4_filter', currentFilter, 365);
+}
+
+function applySavedSelections() {
+    const serverSelect = document.getElementById('serverSelect');
+    const filterSelect = document.getElementById('filterSelect');
+    
+    if (serverSelect) serverSelect.value = currentServer;
+    if (filterSelect) filterSelect.value = currentFilter;
+}
+
+const bossByMap = {
+    'Domination Server': { 
+        category: 'domination', 
+        world: 'Domination',
+        windows: [
+            { start: "09:00", end: "13:00", name: "Domination (Valley/Laby/Battlefield)" },
+            { start: "15:00", end: "19:00", name: "Domination (Valley/Laby/Battlefield)" },
+            { start: "21:00", end: "01:00", name: "Domination + Expedition (Valley/Laby/Battlefield)" }
+        ]
+    },
+    'Syrence (Vale Domination)': { 
+        category: 'domination', 
+        world: 'Valley Domination', 
+        bosses: [
+            { time: "09:00", name: "Syrence" },
+            { time: "15:00", name: "Syrence" },
+            { time: "21:00", name: "Syrence" }
+        ]
+    },
+    'Caelion (Labirinto Domination)': { 
+        category: 'domination', 
+        world: 'Laby Domination', 
+        bosses: [
+            { time: "10:00", name: "Caelion" },
+            { time: "16:00", name: "Caelion" },
+            { time: "22:00", name: "Caelion" }
+        ]
+    },
+    'Juja Neoul (Torre)': { 
+        category: 'domination', 
+        world: 'Torre', 
+        bosses: [
+            { time: "11:00", name: "Juja Neoul" },
+            { time: "17:00", name: "Juja Neoul" },
+            { time: "23:00", name: "Juja Neoul" }
+        ]
+    },
+    'Black Dragon Battlefield': { category: 'domination', world: 'Battlefield', bosses: [
+        { time: "09:00", name: "Battlefield" },
+        { time: "10:00", name: "Battlefield" },
+        { time: "15:00", name: "Battlefield" },
+        { time: "16:00", name: "Battlefield" },
+        { time: "21:00", name: "Battlefield" },
+        { time: "22:00", name: "Battlefield" }
+    ]},
+    'Bullface Forest': { category: 'field-140', world: 'L3W1', bosses: [
+        { time: "02:00", name: "Mata" }, { time: "04:00", name: "Mata" },
+        { time: "06:00", name: "Mata" }, { time: "08:00", name: "Mata" },
+        { time: "10:00", name: "Mata" }, { time: "12:00", name: "Mata" },
+        { time: "14:00", name: "Mata" }, { time: "16:00", name: "Mata" },
+        { time: "18:00", name: "Mata" }, { time: "20:00", name: "Mata" },
+        { time: "22:00", name: "Mata" }, { time: "00:00", name: "Mata" }
+    ]},
+    'Demon Bull Temple 1F': { category: 'field-140', world: 'L3W1', bosses: [
+        { time: "01:00", name: "Boltox" }, { time: "03:00", name: "Boltox" },
+        { time: "05:00", name: "Boltox" }, { time: "07:00", name: "Boltox" },
+        { time: "09:00", name: "Boltox" }, { time: "11:00", name: "Boltox" },
+        { time: "13:00", name: "Boltox" }, { time: "15:00", name: "Boltox" },
+        { time: "17:00", name: "Boltox" }, { time: "19:00", name: "Boltox" },
+        { time: "21:00", name: "Boltox" }, { time: "23:00", name: "Boltox" }
+    ]},
+    'Bullface King Fiend Sanctuary': { category: 'field-140', world: 'L3W1', bosses: [
+        { time: "03:00", name: "Bullface Fiend King" }, { time: "06:00", name: "Bullface Fiend King" },
+        { time: "09:00", name: "Bullface Fiend King" }, { time: "12:00", name: "Bullface Fiend King" },
+        { time: "15:00", name: "Bullface Fiend King" }, { time: "18:00", name: "Bullface Fiend King" },
+        { time: "21:00", name: "Bullface Fiend King" }, { time: "00:00", name: "Bullface Fiend King" }
+    ]},
+    'Whitemaur Sealing Circle': { category: 'field-140', world: 'L3W8', bosses: [
+        { time: "01:00", name: "Yeo Wihang" }, { time: "05:00", name: "Yeo Wihang" },
+        { time: "09:00", name: "Yeo Wihang" }, { time: "13:00", name: "Yeo Wihang" },
+        { time: "17:00", name: "Yeo Wihang" }, { time: "21:00", name: "Yeo Wihang" }
+    ]},
+    'Taehyul\'s Garden': { category: 'field-141', world: 'L3W7', bosses: [
+        { time: "01:00", name: "Taehyul" }, { time: "03:00", name: "Taehyul" },
+        { time: "05:00", name: "Taehyul" }, { time: "07:00", name: "Taehyul" },
+        { time: "09:00", name: "Taehyul" }, { time: "11:00", name: "Taehyul" },
+        { time: "13:00", name: "Taehyul" }, { time: "15:00", name: "Taehyul" },
+        { time: "17:00", name: "Taehyul" }, { time: "19:00", name: "Taehyul" },
+        { time: "21:00", name: "Taehyul" }, { time: "23:00", name: "Taehyul" }
+    ]},
+    'Demon Cult Hall': { category: 'field-141', world: 'L3W7', bosses: [
+        { time: "02:00", name: "Yiun" }, { time: "05:00", name: "Yiun" },
+        { time: "08:00", name: "Yiun" }, { time: "11:00", name: "Yiun" },
+        { time: "14:00", name: "Yiun" }, { time: "17:00", name: "Yiun" },
+        { time: "20:00", name: "Yiun" }, { time: "23:00", name: "Yiun" }
+    ]},
+    'Phantasia Desert': { category: 'field-141', world: 'L3W4', bosses: [
+        { time: "00:00", name: "Nefariox Zenith" }, { time: "02:00", name: "Nefariox Zenith" },
+        { time: "04:00", name: "Nefariox Zenith" }, { time: "06:00", name: "Nefariox Zenith" },
+        { time: "08:00", name: "Nefariox Zenith" }, { time: "10:00", name: "Nefariox Zenith" },
+        { time: "12:00", name: "Nefariox Zenith" }, { time: "14:00", name: "Nefariox Zenith" },
+        { time: "16:00", name: "Nefariox Zenith" }, { time: "18:00", name: "Nefariox Zenith" },
+        { time: "20:00", name: "Nefariox Zenith" }, { time: "22:00", name: "Nefariox Zenith" }
+    ]},
+    'Overlord Sealing Circle': { category: 'field-141', world: 'L3W4', bosses: [
+        { time: "00:00", name: "Kurilaca" }, { time: "03:00", name: "Kurilaca" },
+        { time: "06:00", name: "Kurilaca" }, { time: "09:00", name: "Kurilaca" },
+        { time: "12:00", name: "Kurilaca" }, { time: "15:00", name: "Kurilaca" },
+        { time: "18:00", name: "Kurilaca" }, { time: "21:00", name: "Kurilaca" }
+    ]},
+    'Redmoon Mountain': { category: 'field-143', world: 'L3W2', bosses: [
+        { time: "02:30", name: "Juhui" }, { time: "05:30", name: "Juhui" },
+        { time: "08:30", name: "Juhui" }, { time: "11:30", name: "Juhui" },
+        { time: "14:30", name: "Juhui" }, { time: "17:30", name: "Juhui" },
+        { time: "20:30", name: "Juhui" }, { time: "23:30", name: "Juhui" }
+    ]},
+    'Great Sabuk Wall': { category: 'field-143', world: 'L3W5', bosses: [
+        { time: "00:30", name: "Faluk" }, { time: "03:30", name: "Faluk" },
+        { time: "06:30", name: "Faluk" }, { time: "09:30", name: "Faluk" },
+        { time: "12:30", name: "Faluk" }, { time: "15:30", name: "Faluk" },
+        { time: "18:30", name: "Faluk" }, { time: "21:30", name: "Faluk" }
+    ]},
+    'Illusion Temple': { category: 'field-143', world: 'L3W5', bosses: [
+        { time: "01:30", name: "Tale Warper" }, { time: "04:30", name: "Tale Warper" },
+        { time: "07:30", name: "Tale Warper" }, { time: "10:30", name: "Tale Warper" },
+        { time: "13:30", name: "Tale Warper" }, { time: "16:30", name: "Tale Warper" },
+        { time: "19:30", name: "Tale Warper" }, { time: "22:30", name: "Tale Warper" }
+    ]},
+    'Nefariox Necropolis': { category: 'field-150', world: 'L3W3', bosses: [
+        { time: "02:30", name: "Tombeast Gyo" }, { time: "08:30", name: "Tombeast Gyo" },
+        { time: "14:30", name: "Tombeast Gyo" }, { time: "20:30", name: "Tombeast Gyo" }
+    ]},
+    'Viperbeast Plain': { category: 'field-150', world: 'L3W3', bosses: [
+        { time: "01:30", name: "Dusk Armada" }, { time: "03:30", name: "Dusk Armada" },
+        { time: "05:30", name: "Dusk Armada" }, { time: "07:30", name: "Dusk Armada" },
+        { time: "09:30", name: "Dusk Armada" }, { time: "11:30", name: "Dusk Armada" },
+        { time: "13:30", name: "Dusk Armada" }, { time: "15:30", name: "Dusk Armada" },
+        { time: "17:30", name: "Dusk Armada" }, { time: "19:30", name: "Dusk Armada" },
+        { time: "21:30", name: "Dusk Armada" }, { time: "23:30", name: "Dusk Armada" }
+    ]},
+    'Rockcut Tomb (Boodo)': { category: 'field-150', world: 'L3W3', bosses: [
+        { time: "03:30", name: "Boodo" }, { time: "09:30", name: "Boodo" },
+        { time: "15:30", name: "Boodo" }, { time: "21:30", name: "Boodo" }
+    ]},
+    'Rockcut Tomb (Mara)': { category: 'field-150', world: 'L3W3', bosses: [
+        { time: "02:30", name: "Mara" }, { time: "05:30", name: "Mara" },
+        { time: "08:30", name: "Mara" }, { time: "11:30", name: "Mara" },
+        { time: "14:30", name: "Mara" }, { time: "17:30", name: "Mara" },
+        { time: "20:30", name: "Mara" }, { time: "23:30", name: "Mara" }
+    ]},
+    'Bincheon Town (Mokgang)': { category: 'field-150', world: 'L3W6', bosses: [
+        { time: "00:30", name: "Mokgang" }, { time: "02:30", name: "Mokgang" },
+        { time: "04:30", name: "Mokgang" }, { time: "06:30", name: "Mokgang" },
+        { time: "08:30", name: "Mokgang" }, { time: "10:30", name: "Mokgang" },
+        { time: "12:30", name: "Mokgang" }, { time: "14:30", name: "Mokgang" },
+        { time: "16:30", name: "Mokgang" }, { time: "18:30", name: "Mokgang" },
+        { time: "20:30", name: "Mokgang" }, { time: "22:30", name: "Mokgang" }
+    ]},
+    'Bincheon Town (Sura)': { category: 'field-150', world: 'L3W6', bosses: [
+        { time: "04:30", name: "Sura" }, { time: "10:30", name: "Sura" },
+        { time: "16:30", name: "Sura" }, { time: "22:30", name: "Sura" }
+    ]},
+    'Phantom Woods': { category: 'field-150', world: 'L3W6', bosses: [
+        { time: "05:30", name: "Wuihan" }, { time: "11:30", name: "Wuihan" },
+        { time: "17:30", name: "Wuihan" }, { time: "23:30", name: "Wuihan" }
+    ]},
+    'Demonic Mine Deep Area': { category: 'field-150', world: 'L3W6', bosses: [
+        { time: "01:30", name: "Hong Yeom" }, { time: "03:30", name: "Hong Yeom" },
+        { time: "05:30", name: "Hong Yeom" }, { time: "07:30", name: "Hong Yeom" },
+        { time: "09:30", name: "Hong Yeom" }, { time: "11:30", name: "Hong Yeom" },
+        { time: "13:30", name: "Hong Yeom" }, { time: "15:30", name: "Hong Yeom" },
+        { time: "17:30", name: "Hong Yeom" }, { time: "19:30", name: "Hong Yeom" },
+        { time: "21:30", name: "Hong Yeom" }, { time: "23:30", name: "Hong Yeom" }
+    ]},
+    'Bincheon Labyrinth': { category: 'field-150', world: 'L3W6', bosses: [
+        { time: "00:30", name: "Yeticlops" }, { time: "06:30", name: "Yeticlops" },
+        { time: "12:30", name: "Yeticlops" }, { time: "18:30", name: "Yeticlops" }
+    ]},
+    'Unseo Town': { category: 'field-155', world: 'L1W1', bosses: [
+        { time: "02:30", name: "Jihwa" }, { time: "05:30", name: "Jihwa" },
+        { time: "08:30", name: "Jihwa" }, { time: "11:30", name: "Jihwa" },
+        { time: "14:30", name: "Jihwa" }, { time: "17:30", name: "Jihwa" },
+        { time: "20:30", name: "Jihwa" }, { time: "23:30", name: "Jihwa" }
+    ]},
+    'Seven Valleys (Nighteyes)': { category: 'field-155', world: 'L1W1', bosses: [
+        { time: "03:30", name: "Yaksha" }, { time: "09:30", name: "Yaksha" },
+        { time: "15:30", name: "Yaksha" }, { time: "21:30", name: "Yaksha" }
+    ]},
+    'Seven Valleys (Black Carapace)': { category: 'field-155', world: 'L1W1', bosses: [
+        { time: "00:30", name: "Black Carapace" }, { time: "03:30", name: "Black Carapace" },
+        { time: "06:30", name: "Black Carapace" }, { time: "09:30", name: "Black Carapace" },
+        { time: "12:30", name: "Black Carapace" }, { time: "15:30", name: "Black Carapace" },
+        { time: "18:30", name: "Black Carapace" }, { time: "21:30", name: "Black Carapace" }
+    ]},
+    'Roaring Flame Island (Bulhu)': { category: 'field-155', world: 'L1W1', bosses: [
+        { time: "04:30", name: "Bulhu" }, { time: "10:30", name: "Bulhu" },
+        { time: "16:30", name: "Bulhu" }, { time: "22:30", name: "Bulhu" }
+    ]},
+    'Nine Dragon Ice Field': { category: 'field-155', world: 'L1W2', bosses: [
+        { time: "05:30", name: "Geumugwang" }, { time: "11:30", name: "Geumugwang" },
+        { time: "17:30", name: "Geumugwang" }, { time: "23:30", name: "Geumugwang" }
+    ]},
+    'Underground Jail (Do Maengryong)': { category: 'field-155', world: 'L1W2', bosses: [
+        { time: "00:30", name: "Do Maengryong" }, { time: "06:30", name: "Do Maengryong" },
+        { time: "12:30", name: "Do Maengryong" }, { time: "18:30", name: "Do Maengryong" }
+    ]},
+    'Underground Jail (Molgrash)': { category: 'field-155', world: 'L1W2', bosses: [
+        { time: "01:30", name: "Molgrash" }, { time: "04:30", name: "Molgrash" },
+        { time: "07:30", name: "Molgrash" }, { time: "10:30", name: "Molgrash" },
+        { time: "13:30", name: "Molgrash" }, { time: "16:30", name: "Molgrash" },
+        { time: "19:30", name: "Molgrash" }, { time: "22:30", name: "Molgrash" }
+    ]},
+    'Nine Dragon Palace': { category: 'field-155', world: 'L1W2', bosses: [
+        { time: "02:30", name: "Wi Gwangryeong" }, { time: "05:30", name: "Wi Gwangryeong" },
+        { time: "08:30", name: "Wi Gwangryeong" }, { time: "11:30", name: "Wi Gwangryeong" },
+        { time: "14:30", name: "Wi Gwangryeong" }, { time: "17:30", name: "Wi Gwangryeong" },
+        { time: "20:30", name: "Wi Gwangryeong" }, { time: "23:30", name: "Wi Gwangryeong" }
+    ]},
+    'Primal Nefariox Ruins (Krog)': { category: 'field-158', world: 'L1W2', bosses: [
+        { time: "01:30", name: "Krog" }, { time: "07:30", name: "Krog" },
+        { time: "13:30", name: "Krog" }, { time: "19:30", name: "Krog" }
+    ]},
+    'Frozen Gorge (Kelis)': { category: 'field-158', world: 'L1W2', bosses: [
+        { time: "02:30", name: "Kelis" }, { time: "08:30", name: "Kelis" },
+        { time: "14:30", name: "Kelis" }, { time: "20:30", name: "Kelis" }
+    ]},
+    'Frozen Gorge (Talasa)': { category: 'field-158', world: 'L1W2', bosses: [
+        { time: "02:30", name: "Talasa" }, { time: "05:30", name: "Talasa" },
+        { time: "08:30", name: "Talasa" }, { time: "11:30", name: "Talasa" },
+        { time: "14:30", name: "Talasa" }, { time: "17:30", name: "Talasa" },
+        { time: "20:30", name: "Talasa" }, { time: "23:30", name: "Talasa" }
+    ]},
+    'Ancient One\'s Castle (Barkas)': { category: 'field-158', world: 'L1W1', bosses: [
+        { time: "03:30", name: "Barkas" }, { time: "09:30", name: "Barkas" },
+        { time: "15:30", name: "Barkas" }, { time: "21:30", name: "Barkas" }
+    ]},
+    'Hydra\'s Temple (Bargan)': { category: 'field-158', world: 'L1W1', bosses: [
+        { time: "00:30", name: "Bargan" }, { time: "03:30", name: "Bargan" },
+        { time: "06:30", name: "Bargan" }, { time: "09:30", name: "Bargan" },
+        { time: "12:30", name: "Bargan" }, { time: "15:30", name: "Bargan" },
+        { time: "18:30", name: "Bargan" }, { time: "21:30", name: "Bargan" }
+    ]},
+    'Hydra\'s Temple (Morg)': { category: 'field-158', world: 'L1W2', bosses: [
+        { time: "04:30", name: "Morg" }, { time: "10:30", name: "Morg" },
+        { time: "16:30", name: "Morg" }, { time: "22:30", name: "Morg" }
+    ]},
+    'Hydra\'s Temple (Bordo)': { category: 'field-158', world: 'L1W2', bosses: [
+        { time: "05:30", name: "Bordo" }, { time: "11:30", name: "Bordo" },
+        { time: "17:30", name: "Bordo" }, { time: "23:30", name: "Bordo" }
+    ]},
+    'Purgatory 1-7F': { category: 'purgatory', world: 'Spiritual', bosses: [
+        { time: "00:00", name: "Purgatory Boss" }, { time: "06:00", name: "Purgatory Boss" },
+        { time: "12:00", name: "Purgatory Boss" }, { time: "18:00", name: "Purgatory Boss" }
+    ]},
+    'Purgatory 7F (Helbar)': { category: 'purgatory', world: 'Spiritual', bosses: [
+        { time: "22:59", name: "Helbar (Qua)" }
+    ]},
+    'Void Orb 1 (Roaring Flame)': { category: 'orb', world: 'L1W1', bosses: [
+        { time: "03:00", name: "Orb 1" }, { time: "09:00", name: "Orb 1" },
+        { time: "15:00", name: "Orb 1" }, { time: "21:00", name: "Orb 1" }
+    ]},
+    'Void Orb 2 (Nine Dragon)': { category: 'orb', world: 'L1W2', bosses: [
+        { time: "05:00", name: "Orb 2" }, { time: "11:00", name: "Orb 2" },
+        { time: "17:00", name: "Orb 2" }, { time: "23:00", name: "Orb 2" }
+    ]},
+    'Labyrinth World Boss': { category: 'world', world: 'Laby', bosses: [
+        { time: "10:00", name: "Labyrinth WB" }, { time: "20:00", name: "Labyrinth WB" }
+    ]},
+    'Valley World Boss': { category: 'world', world: 'Valley', bosses: [
+        { time: "12:00", name: "Valley WB" }, { time: "22:00", name: "Valley WB" }
+    ]},
+    'Mirage World Boss 1': { category: 'world', world: 'Mirage', bosses: [
+        { time: "22:00", name: "Mirage WB 1" }
+    ]},
+    'Mirage World Boss 2': { category: 'world', world: 'Mirage', bosses: [
+        { time: "00:00", name: "Mirage WB 2" }
+    ]},
+    'Valley Boss (Segunda)': { category: 'world', world: 'Valley', bosses: [
+        { time: "22:59", name: "Krukan (Seg)" }
+    ]},
+    'Valley Boss (Terça)': { category: 'world', world: 'Valley', bosses: [
+        { time: "22:59", name: "Nerkan (Ter)" }
+    ]},
+    'Valley Boss (Quinta)': { category: 'world', world: 'Valley', bosses: [
+        { time: "22:59", name: "Turkan (Qui)" }
+    ]},
+    'Valley Boss (Sexta)': { category: 'world', world: 'Valley', bosses: [
+        { time: "22:59", name: "Utukan (Sex)" }
+    ]},
+    'SP 0/10 (Lower)': { category: 'sp', world: 'Portal', bosses: [
+        { time: "01:00", name: "SP Lower" }, { time: "07:00", name: "SP Lower" },
+        { time: "13:00", name: "SP Lower" }, { time: "19:00", name: "SP Lower" }
+    ]},
+    'SP 0/10 (Upper)': { category: 'sp', world: 'Portal', bosses: [
+        { time: "04:00", name: "SP Upper" }, { time: "10:00", name: "SP Upper" },
+        { time: "16:00", name: "SP Upper" }, { time: "22:00", name: "SP Upper" }
+    ]},
+    'SP 11/12 (North)': { category: 'sp', world: 'SP 11/12', bosses: [
+        { time: "05:00", name: "SP North" }, { time: "17:00", name: "SP North" }
+    ]},
+    'SP 11/12 (South)': { category: 'sp', world: 'SP 11/12', bosses: [
+        { time: "11:00", name: "SP South" }, { time: "23:00", name: "SP South" }
+    ]},
+    'SP 12 (Land of Fury and Frenzy)': { category: 'sp', world: 'SP 12', bosses: [
+        { time: "03:00", name: "Land of Fury" }, { time: "09:00", name: "Land of Fury" },
+        { time: "15:00", name: "Land of Fury" }, { time: "21:00", name: "Land of Fury" }
+    ]},
+    'MS 0/10 L3': { category: 'ms', world: 'Portal', bosses: [
+        { time: "00:00", name: "MS L3" }, { time: "03:00", name: "MS L3" },
+        { time: "06:00", name: "MS L3" }, { time: "09:00", name: "MS L3" },
+        { time: "12:00", name: "MS L3" }, { time: "15:00", name: "MS L3" },
+        { time: "18:00", name: "MS L3" }, { time: "21:00", name: "MS L3" }
+    ]},
+    'MS 11/12 (Fury)': { category: 'ms', world: 'MS 11/12', bosses: [
+        { time: "00:30", name: "Fury" }, { time: "03:30", name: "Fury" },
+        { time: "06:30", name: "Fury" }, { time: "09:30", name: "Fury" },
+        { time: "12:30", name: "Fury" }, { time: "15:30", name: "Fury" },
+        { time: "18:30", name: "Fury" }, { time: "21:30", name: "Fury" }
+    ]},
+    'MS 11/12 (Frenzy)': { category: 'ms', world: 'MS 11/12', bosses: [
+        { time: "02:00", name: "Frenzy" }, { time: "05:00", name: "Frenzy" },
+        { time: "08:00", name: "Frenzy" }, { time: "11:00", name: "Frenzy" },
+        { time: "14:00", name: "Frenzy" }, { time: "17:00", name: "Frenzy" },
+        { time: "20:00", name: "Frenzy" }, { time: "23:00", name: "Frenzy" }
+    ]}
+};
+
+const catLabels = document.getElementById('catLabels');
+const gridTrack = document.getElementById('gridTrack');
+const gridScroll = document.getElementById('gridScroll');
+const serverClockEl = document.getElementById('serverClock');
+const localClockEl = document.getElementById('localClock');
+const nowLine = document.getElementById('nowLine');
+const resetLine = document.getElementById('resetLine');
+const upcomingList = document.getElementById('upcomingList');
+const serverSelectEl = document.getElementById('serverSelect');
+const filterSelectEl = document.getElementById('filterSelect');
+
+let allBosses = [];
+
+function timeToMinutes(t) {
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+}
+
+function minutesToTime(minutes) {
+    minutes = ((minutes % 1440) + 1440) % 1440;
+    const h = Math.floor(minutes / 60);
+    const m = Math.floor(minutes % 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function convertToLocalTime(serverTime) {
+    const serverMinutes = timeToMinutes(serverTime);
+    const localOffset = new Date().getTimezoneOffset() / -60;
+    const serverOffset = serverTimezones[currentServer];
+    const diff = localOffset - serverOffset;
+    return minutesToTime(serverMinutes + (diff * 60));
+}
+
+function getServerTime() {
+    const now = new Date();
+    const localOffset = now.getTimezoneOffset() / -60;
+    const serverOffset = serverTimezones[currentServer];
+    const diff = serverOffset - localOffset;
+    const serverMinutes = (now.getHours() * 60 + now.getMinutes() + (diff * 60) + 1440) % 1440;
+    return serverMinutes;
+}
+
+function getResetPosition() {
+    const localOffset = new Date().getTimezoneOffset() / -60;
+    const diff = localOffset - 0;
+    const resetLocalMinutes = (RESET_UTC_HOUR * 60) + (diff * 60);
+    const normalized = ((resetLocalMinutes % 1440) + 1440) % 1440;
+    return TRACK_PADDING + (normalized / 1440) * TOTAL_WIDTH;
+}
+
+function isDominationActive() {
+    const now = new Date();
+    const localMinutes = now.getHours() * 60 + now.getMinutes();
+    
+    const windows = [
+        { start: "09:00", end: "13:00" },
+        { start: "15:00", end: "19:00" },
+        { start: "21:00", end: "01:00" }
+    ];
+    
+    return windows.some(w => {
+        const startLocal = convertToLocalTime(w.start);
+        const endLocal = convertToLocalTime(w.end);
+        const startMin = timeToMinutes(startLocal);
+        const endMin = timeToMinutes(endLocal);
+        
+        if (endMin > startMin) {
+            return localMinutes >= startMin && localMinutes < endMin;
+        } else {
+            return localMinutes >= startMin || localMinutes < endMin;
+        }
+    });
+}
+
+function getActiveMaps() {
+    const now = new Date();
+    const nowLocal = now.getHours() * 60 + now.getMinutes();
+    const activeMaps = new Set();
+    
+    Object.entries(bossByMap).forEach(([mapName, group]) => {
+        if (group.windows) {
+            group.windows.forEach(window => {
+                const startMin = timeToMinutes(convertToLocalTime(window.start));
+                const endMin = timeToMinutes(convertToLocalTime(window.end));
+                let isActive = false;
+                
+                if (endMin > startMin) {
+                    isActive = nowLocal >= startMin && nowLocal < endMin;
+                } else {
+                    isActive = nowLocal >= startMin || nowLocal < endMin;
+                }
+                
+                if (isActive) activeMaps.add(mapName);
+            });
+        } else if (group.bosses) {
+            group.bosses.forEach(boss => {
+                const localTime = convertToLocalTime(boss.time);
+                const bossMin = timeToMinutes(localTime);
+                let diff = Math.abs(nowLocal - bossMin);
+                if (diff > 720) diff = 1440 - diff;
+                if (diff <= 30) activeMaps.add(mapName);
+            });
+        }
+    });
+    return activeMaps;
+}
+
+function initGrid() {
+    applySavedSelections();
+    
+    gridTrack.style.width = (TRACK_PADDING + TOTAL_WIDTH + EXTRA_30M + 50) + 'px';
+
+    for (let i = 0; i <= 24; i++) {
+        const leftPos = TRACK_PADDING + i * PX_PER_HOUR;
+        const col = document.createElement('div');
+        col.className = 'time-col major';
+        col.style.left = leftPos + 'px';
+        gridTrack.appendChild(col);
+
+        const label = document.createElement('div');
+        label.className = 'time-label-top' + (i === 24 ? ' tomorrow' : '');
+        label.style.left = leftPos + 'px';
+        label.textContent = i === 24 ? '00:00 ↻' : String(i).padStart(2, '0') + ':00';
+        gridTrack.appendChild(label);
+
+        if (i < 24) {
+            const halfPos = TRACK_PADDING + i * PX_PER_HOUR + PX_PER_HOUR / 2;
+            const halfCol = document.createElement('div');
+            halfCol.className = 'time-col half';
+            halfCol.style.left = halfPos + 'px';
+            gridTrack.appendChild(halfCol);
+
+            const halfLabel = document.createElement('div');
+            halfLabel.className = 'time-label-half';
+            halfLabel.style.left = halfPos + 'px';
+            halfLabel.textContent = String(i).padStart(2, '0') + ':30';
+            gridTrack.appendChild(halfLabel);
+        }
+    }
+
+    const pos2430 = TRACK_PADDING + TOTAL_WIDTH + EXTRA_30M;
+    const col2430 = document.createElement('div');
+    col2430.className = 'time-col half';
+    col2430.style.left = pos2430 + 'px';
+    gridTrack.appendChild(col2430);
+
+    const label2430 = document.createElement('div');
+    label2430.className = 'time-label-half tomorrow';
+    label2430.style.left = pos2430 + 'px';
+    label2430.textContent = '00:30 ↻';
+    gridTrack.appendChild(label2430);
+
+    renderBosses();
+}
+
+function updateResetLine() {
+    const resetPos = getResetPosition();
+    resetLine.style.left = resetPos + 'px';
+}
+
+function renderBosses() {
+    catLabels.innerHTML = '';
+    gridTrack.querySelectorAll('.row-line, .boss-box').forEach(el => el.remove());
+    allBosses = [];
+
+    let currentY = 15;
+    let mapsToRender = Object.entries(bossByMap);
+    
+    if (currentFilter === 'active') {
+        const activeMaps = getActiveMaps();
+        mapsToRender = mapsToRender.filter(([mapName]) => activeMaps.has(mapName));
+    }
+
+    mapsToRender.forEach(([mapName, group]) => {
+        if (currentFilter !== 'all' && currentFilter !== 'active' && group.category !== currentFilter) return;
+
+        const labelY = currentY + (ROW_HEIGHT / 2);
+        
+        const label = document.createElement('div');
+        label.className = 'cat-label map-label ' + group.category;
+        label.style.top = labelY + 'px';
+        label.innerHTML = `
+            <span class="world-tag">${group.world}</span>
+            <span class="map-name">${mapName}</span>
+        `;
+        catLabels.appendChild(label);
+
+        const rowLine = document.createElement('div');
+        rowLine.className = 'row-line';
+        rowLine.style.top = labelY + 'px';
+        gridTrack.appendChild(rowLine);
+
+        if (group.windows) {
+            group.windows.forEach((window) => {
+                const startLocal = convertToLocalTime(window.start);
+                const endLocal = convertToLocalTime(window.end);
+                const startMin = timeToMinutes(startLocal);
+                const endMin = timeToMinutes(endLocal);
+                
+                const startLeft = TRACK_PADDING + (startMin / 1440) * TOTAL_WIDTH;
+                const duration = endMin > startMin ? endMin - startMin : (1440 - startMin) + endMin;
+                const width = (duration / 1440) * TOTAL_WIDTH;
+                
+                const box = document.createElement('div');
+                box.className = 'boss-box ' + group.category;
+                box.style.left = startLeft + 'px';
+                box.style.top = labelY + 'px';
+                box.style.width = width + 'px';
+                box.dataset.localTime = startLocal;
+                box.dataset.category = group.category;
+                box.dataset.map = mapName;
+                box.dataset.isWindow = 'true';
+                box.dataset.windowEnd = endLocal;
+                
+                box.innerHTML = `<div class="name">${window.name}</div>`;
+                gridTrack.appendChild(box);
+                
+                allBosses.push({
+                    serverTime: window.start,
+                    localTime: startLocal,
+                    name: window.name,
+                    category: group.category,
+                    map: mapName,
+                    world: group.world,
+                    isWindow: true,
+                    windowEnd: endLocal
+                });
+            });
+        } else if (group.bosses) {
+            group.bosses.forEach((boss) => {
+                const serverTime = boss.time;
+                const localTime = convertToLocalTime(serverTime);
+                const totalMinutes = timeToMinutes(localTime);
+                const leftPos = TRACK_PADDING + (totalMinutes / 1440) * TOTAL_WIDTH;
+
+                const createBox = (posX, isTomorrow) => {
+                    const box = document.createElement('div');
+                    box.className = 'boss-box ' + group.category;
+                    box.style.left = posX + 'px';
+                    box.style.top = labelY + 'px';
+                    box.style.width = BOX_WIDTH + 'px';
+                    box.dataset.localTime = localTime;
+                    box.dataset.category = group.category;
+                    box.dataset.map = mapName;
+                    
+                    const nameText = isTomorrow ? `${boss.name} ↻` : boss.name;
+                    box.innerHTML = `<div class="name">${nameText}</div>`;
+                    gridTrack.appendChild(box);
+                };
+
+                createBox(leftPos, false);
+                allBosses.push({ 
+                    serverTime, 
+                    localTime, 
+                    name: boss.name, 
+                    category: group.category, 
+                    map: mapName, 
+                    world: group.world 
+                });
+
+                if (localTime === "00:00" || localTime === "00:30") {
+                    const tomorrowLeft = TRACK_PADDING + TOTAL_WIDTH + (totalMinutes / 60) * PX_PER_HOUR;
+                    createBox(tomorrowLeft, true);
+                }
+            });
+        }
+
+        currentY += ROW_HEIGHT;
+    });
+
+    const totalHeight = currentY + 15;
+    gridTrack.style.height = totalHeight + 'px';
+    catLabels.style.height = totalHeight + 'px';
+
+    updateNow(true);
+}
+
+function updateNow(isInit = false) {
+    const now = new Date();
+    const localH = now.getHours(), localM = now.getMinutes(), localS = now.getSeconds();
+    localClockEl.textContent = `${String(localH).padStart(2,'0')}:${String(localM).padStart(2,'0')}:${String(localS).padStart(2,'0')}`;
+
+    const serverMinutes = getServerTime();
+    const serverH = Math.floor(serverMinutes / 60);
+    const serverM = Math.floor(serverMinutes % 60);
+    serverClockEl.textContent = `${String(serverH).padStart(2,'0')}:${String(serverM).padStart(2,'0')}:${String(localS).padStart(2,'0')}`;
+
+    const localMinutes = localH * 60 + localM + localS / 60;
+    const nowPos = TRACK_PADDING + (localMinutes / 1440) * TOTAL_WIDTH;
+    nowLine.style.left = nowPos + 'px';
+
+    updateResetLine();
+
+    if (!isInit) {
+        const scrollLeft = nowPos - 100;
+        if (scrollLeft > 0) gridScroll.scrollLeft = scrollLeft;
+    }
+
+    const currentMinute = localH * 60 + localM;
+    if (currentFilter === 'active' && currentMinute !== lastActiveMinute) {
+        lastActiveMinute = currentMinute;
+        renderBosses();
+        return;
+    }
+
+    document.querySelectorAll('.boss-box').forEach(b => {
+        b.classList.remove('active');
+        
+        if (b.dataset.isWindow === 'true') {
+            const width = parseFloat(b.style.width);
+            const leftPos = parseFloat(b.style.left);
+            const rightPos = leftPos + width;
+            
+            if (nowPos >= leftPos && nowPos <= rightPos) {
+                b.classList.add('active');
+            }
+        } else {
+            const localTime = b.dataset.localTime;
+            const localBossMin = timeToMinutes(localTime);
+            let diff = Math.abs(localMinutes - localBossMin);
+            if (diff > 720) diff = 1440 - diff;
+            if (diff <= 30) b.classList.add('active');
+        }
+    });
+
+    renderUpcoming();
+}
+
+function renderUpcoming() {
+    upcomingList.innerHTML = '';
+    const now = new Date();
+    const currentMin = now.getHours() * 60 + now.getMinutes();
+
+    const sorted = [...allBosses].map(boss => {
+        const bossMin = timeToMinutes(boss.localTime);
+        let diff = bossMin - currentMin;
+        if (diff < 0) diff += 1440;
+        return { ...boss, diff };
+    }).sort((a, b) => a.diff - b.diff);
+
+    sorted.slice(0, 15).forEach(boss => {
+        const isActive = boss.diff <= 30;
+        const isTomorrow = boss.diff > (1440 - currentMin);
+        
+        const item = document.createElement('div');
+        item.className = 'up-item ' + boss.category;
+        if (isActive) item.classList.add('active');
+
+        let displayName = boss.name;
+        if (boss.isWindow && boss.windowEnd) {
+            displayName = `${boss.name} (${boss.localTime}–${boss.windowEnd})`;
+        }
+
+        item.innerHTML = `
+            <div class="up-time">${boss.localTime}</div>
+            <div class="up-info">
+                <div class="up-name">${displayName}${isTomorrow ? '<span class="up-day">↻</span>' : ''}</div>
+                <div class="up-map">${boss.world} / ${boss.map}</div>
+            </div>
+        `;
+        upcomingList.appendChild(item);
+    });
+}
+
+serverSelectEl.addEventListener('change', (e) => {
+    currentServer = e.target.value;
+    savePreferences();
+    renderBosses();
+});
+
+filterSelectEl.addEventListener('change', (e) => {
+    currentFilter = e.target.value;
+    lastActiveMinute = -1;
+    savePreferences();
+    renderBosses();
+});
+
+initGrid();
+setInterval(updateNow, 1000);
+</script>
+</body>
+</html>
